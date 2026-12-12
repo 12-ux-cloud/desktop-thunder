@@ -1,0 +1,52 @@
+{
+  "name": "desktop-thunder",
+  "version": "1.0.0",
+  "description": "Turn real Windows desktop icons into a smooth desktop shoot-em-up.",
+  "main": "main.js",
+  "author": "Desktop Thunder",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "rebuild:native": "powershell -NoProfile -Command \"& 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe' /nologo /optimize+ /target:exe /out:'native\\DesktopIconBridge.exe' 'native\\DesktopIconBridge.cs'\""
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.desktopthunder.game",
+    "productName": "Desktop Thunder",
+    "electronDist": "node_modules/electron/dist",
+    "compression": "normal",
+    "asar": true,
+    "asarUnpack": [
+      "native/DesktopIconBridge.exe",
+      "native/IconExtractor.exe"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "src/**/*",
+      "native/DesktopIconBridge.exe",
+      "native/IconExtractor.exe"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "DesktopThunder-${version}-portable.${ext}"
+    }
+  }
+}

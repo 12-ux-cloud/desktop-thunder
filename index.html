@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>桌面雷霆</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23051116'/%3E%3Cpath d='M16 5l3 8 7 10-7-3-3 5-3-5-7 3 7-10z' fill='%23e1fdff' stroke='%2349ddf9' stroke-width='1.4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="lobby">
+    <canvas id="gameCanvas" aria-label="桌面雷霆游戏画面"></canvas>
+
+    <section id="hud" class="hud" hidden>
+      <div class="hud-block hud-score">
+        <span class="hud-label">SCORE</span>
+        <strong id="scoreValue">000000</strong>
+        <span id="comboValue" class="combo-value"></span>
+      </div>
+
+      <div class="wave-block">
+        <div class="wave-copy">
+          <span class="hud-label">WAVE</span>
+          <strong id="waveValue">01</strong>
+          <span id="inputStatus" class="input-status">INPUT / READY</span>
+        </div>
+        <div class="wave-track"><span id="waveProgress"></span></div>
+        <span id="formStatus" class="form-status">突击形态</span>
+      </div>
+
+      <div class="hud-block hull-block">
+        <span class="hud-label">HULL</span>
+        <div class="hull-track">
+          <span id="hullValue"></span>
+        </div>
+        <span id="hullText">100</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="soundButton" class="icon-button" type="button" title="声音：开" aria-label="声音：开">
+          <span class="sound-glyph" aria-hidden="true"><i></i></span>
+        </button>
+        <button id="pauseButton" class="icon-button" type="button" title="暂停" aria-label="暂停">
+          <span class="pause-glyph" aria-hidden="true"></span>
+        </button>
+        <button id="quitButton" class="icon-button" type="button" title="退出并恢复桌面" aria-label="退出并恢复桌面">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="lobbyPanel" class="lobby-panel" aria-labelledby="gameTitle">
+      <div class="title-mark" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="lobby-copy">
+        <span class="system-label">DESKTOP SORTIE / <span id="desktopStatus">正在扫描桌面</span></span>
+        <h1 id="gameTitle">桌面雷霆</h1>
+        <div class="mission-row">
+          <span id="iconCountLabel">-- 个桌面图标</span>
+          <span class="mission-dot"></span>
+          <span id="bestScoreLobby">最高分 000000</span>
+        </div>
+      </div>
+      <div class="lobby-actions">
+        <button id="startButton" class="primary-button" type="button" disabled>
+          <span class="play-glyph" aria-hidden="true"></span>
+          <span>开始战斗</span>
+          <kbd>Enter</kbd>
+        </button>
+        <div class="key-guide" aria-label="操作提示">
+          <span><kbd>鼠标</kbd> 操控</span>
+          <span><kbd>左键</kbd> 强化射击</span>
+          <span><kbd>道具</kbd> 实时变身</span>
+          <span><kbd>WASD</kbd> 移动</span>
+          <span><kbd>Space</kbd> 清屏</span>
+          <span><kbd>Esc</kbd> 暂停</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pausePanel" class="modal-panel" hidden aria-labelledby="pauseTitle">
+      <span class="system-label">SYSTEM HOLD</span>
+      <h2 id="pauseTitle">战斗暂停</h2>
+      <div class="modal-actions">
+        <button id="resumeButton" class="primary-button compact" type="button">
+          <span class="play-glyph" aria-hidden="true"></span>
+          <span>继续</span>
+        </button>
+        <button id="pauseMuteButton" class="secondary-button" type="button">声音 开</button>
+        <button id="pauseExitButton" class="secondary-button danger" type="button">返回桌面</button>
+      </div>
+    </section>
+
+    <section id="gameOverPanel" class="modal-panel game-over-panel" hidden aria-labelledby="gameOverTitle">
+      <span class="system-label">SORTIE COMPLETE</span>
+      <h2 id="gameOverTitle">任务结束</h2>
+      <div class="result-grid">
+        <div>
+          <span>本局得分</span>
+          <strong id="finalScore">0</strong>
+        </div>
+        <div>
+          <span>最高分</span>
+          <strong id="finalBest">0</strong>
+        </div>
+        <div>
+          <span>到达波次</span>
+          <strong id="finalWave">1</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="restartButton" class="primary-button compact" type="button">
+          <span class="play-glyph" aria-hidden="true"></span>
+          <span>再次出击</span>
+          <kbd>Enter</kbd>
+        </button>
+        <button id="returnButton" class="secondary-button" type="button">返回桌面</button>
+      </div>
+    </section>
+
+    <div id="powerToast" class="power-toast" hidden aria-live="polite"></div>
+    <div id="bombMeter" class="bomb-meter" hidden>
+      <span>SPACE</span>
+      <div class="bomb-track"><i id="bombFill"></i></div>
+      <strong id="bombReady">充能</strong>
+    </div>
+
+    <div id="controlHint" class="control-hint" hidden aria-live="polite">
+      <span class="mouse-symbol" aria-hidden="true"><i></i></span>
+      <strong>移动鼠标操控战机</strong>
+      <span class="control-hint-alt">WASD / 方向键也可以</span>
+      <span class="control-hint-fire"><kbd>按住左键</kbd> 强化火力</span>
+    </div>
+
+    <div id="fatalError" class="fatal-error" hidden>
+      <strong>桌面图标桥接未启动</strong>
+      <span id="fatalErrorText">请重新运行程序。</span>
+      <button id="fatalQuitButton" type="button">退出</button>
+    </div>
+
+    <script src="src/game.js"></script>
+  </body>
+</html>
